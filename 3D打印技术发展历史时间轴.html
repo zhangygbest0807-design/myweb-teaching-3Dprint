@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D打印技术发展历史时间轴互动展示器</title>
+<style>
+:root{
+  --bg:#f4f7fb;
+  --panel:#ffffff;
+  --ink:#172033;
+  --muted:#657187;
+  --line:#d9e1ec;
+  --blue:#1f5eff;
+  --blue2:#0b3fb8;
+  --cyan:#00a9c7;
+  --purple:#7654d7;
+  --orange:#f28b30;
+  --green:#1f9d70;
+  --red:#df4b5f;
+  --shadow:0 18px 50px rgba(28,45,78,.12);
+  --radius:22px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(31,94,255,.11), transparent 24%),
+    radial-gradient(circle at 88% 16%, rgba(0,169,199,.10), transparent 26%),
+    var(--bg);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",Arial,sans-serif;
+}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,.timeline-card:focus-visible,.tech-tab:focus-visible{
+  outline:3px solid rgba(31,94,255,.35);
+  outline-offset:3px;
+}
+
+.app{
+  max-width:1500px;
+  margin:0 auto;
+  padding:22px;
+}
+
+/* 顶部 */
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:30px 34px;
+  color:#fff;
+  border-radius:28px;
+  background:linear-gradient(125deg,#0c2e79 0%,#1f5eff 57%,#00a9c7 130%);
+  box-shadow:0 20px 60px rgba(19,55,133,.25);
+}
+.hero::before,.hero::after{
+  content:"";
+  position:absolute;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:50%;
+}
+.hero::before{width:330px;height:330px;right:-90px;top:-170px}
+.hero::after{width:190px;height:190px;right:165px;bottom:-120px}
+.hero-top{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:24px;
+  z-index:2;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+  padding:7px 12px;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;
+  background:rgba(255,255,255,.09);
+  font-size:13px;
+}
+.hero h1{
+  margin:0;
+  max-width:900px;
+  font-size:clamp(29px,3.2vw,52px);
+  line-height:1.16;
+  letter-spacing:-.5px;
+}
+.hero p{
+  margin:13px 0 0;
+  max-width:920px;
+  color:rgba(255,255,255,.86);
+  font-size:16px;
+  line-height:1.75;
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:10px;
+}
+.btn{
+  border:0;
+  border-radius:13px;
+  padding:11px 16px;
+  font-weight:700;
+  transition:.2s ease;
+}
+.btn:hover{transform:translateY(-2px)}
+.btn-light{color:#153b8b;background:#fff}
+.btn-glass{
+  color:#fff;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.22);
+}
+.btn-primary{color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue2))}
+.btn-ghost{color:var(--ink);background:#eef3fa;border:1px solid var(--line)}
+.btn-danger{color:#fff;background:var(--red)}
+.btn-small{padding:8px 12px;border-radius:11px;font-size:13px}
+
+.hero-stats{
+  position:relative;
+  z-index:2;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(130px,1fr));
+  gap:12px;
+  margin-top:24px;
+}
+.stat{
+  padding:14px 16px;
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:16px;
+  background:rgba(255,255,255,.09);
+  backdrop-filter:blur(7px);
+}
+.stat strong{display:block;font-size:24px}
+.stat span{font-size:12px;color:rgba(255,255,255,.74)}
+
+/* 控制区 */
+.control-panel{
+  position:sticky;
+  top:10px;
+  z-index:30;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:18px 0;
+  padding:14px 16px;
+  border:1px solid rgba(218,226,238,.86);
+  border-radius:18px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 10px 35px rgba(26,43,71,.09);
+  backdrop-filter:blur(12px);
+}
+.filters,.controls-right{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+}
+.tech-tab{
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:8px 13px;
+  color:#4c5870;
+  background:#fff;
+  font-size:13px;
+  font-weight:700;
+}
+.tech-tab.active{
+  color:#fff;
+  border-color:transparent;
+  background:var(--blue);
+  box-shadow:0 8px 18px rgba(31,94,255,.24);
+}
+.searchbox{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:220px;
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+}
+.searchbox input{
+  width:100%;
+  border:0;
+  outline:0;
+  color:var(--ink);
+  background:transparent;
+}
+.progress-wrap{
+  min-width:180px;
+  color:var(--muted);
+  font-size:12px;
+}
+.progress{
+  height:7px;
+  margin-top:5px;
+  overflow:hidden;
+  border-radius:999px;
+  background:#e9eef6;
+}
+.progress > span{
+  display:block;
+  width:0;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transition:width .35s;
+}
+
+/* 主区域 */
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(330px,.75fr);
+  gap:18px;
+}
+.panel{
+  border:1px solid rgba(218,226,238,.9);
+  border-radius:var(--radius);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+}
+.timeline-panel{
+  min-width:0;
+  padding:22px;
+}
+.section-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:15px;
+}
+.section-heading h2{margin:0;font-size:22px}
+.section-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.legend span{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  font-size:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%}
+
+/* 时间轴 */
+.timeline-scroll{
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:14px 5px 25px;
+  scrollbar-color:#bfcbe0 #eef2f8;
+  scrollbar-width:thin;
+}
+.timeline{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:18px;
+  min-width:max-content;
+  padding:38px 18px 16px;
+}
+.timeline::before{
+  content:"";
+  position:absolute;
+  left:34px;
+  right:34px;
+  top:67px;
+  height:4px;
+  border-radius:99px;
+  background:linear-gradient(90deg,#7a8cae,#1f5eff,#00a9c7,#7654d7);
+}
+.timeline-card{
+  --accent:var(--blue);
+  position:relative;
+  width:188px;
+  min-height:214px;
+  padding:48px 15px 14px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff,#f9fbff);
+  box-shadow:0 9px 25px rgba(27,46,78,.07);
+  transition:.24s ease;
+  cursor:pointer;
+}
+.timeline-card::before{
+  content:"";
+  position:absolute;
+  top:18px;
+  left:50%;
+  z-index:3;
+  width:22px;
+  height:22px;
+  border:5px solid #fff;
+  border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent);
+  transform:translateX(-50%);
+}
+.timeline-card:hover,.timeline-card.active{
+  border-color:color-mix(in srgb,var(--accent) 52%,white);
+  box-shadow:0 16px 34px color-mix(in srgb,var(--accent) 18%,transparent);
+  transform:translateY(-6px);
+}
+.timeline-card.active{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,white),#fff);
+}
+.timeline-card.hidden{display:none}
+.card-year{
+  color:var(--accent);
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+.card-stage{
+  display:inline-block;
+  margin:5px 0 10px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 10%,white);
+  color:var(--accent);
+  font-size:11px;
+  font-weight:800;
+}
+.timeline-card h3{
+  margin:0 0 8px;
+  font-size:16px;
+  line-height:1.4;
+}
+.timeline-card p{
+  display:-webkit-box;
+  overflow:hidden;
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.card-tags span{
+  padding:3px 7px;
+  border-radius:6px;
+  color:#56637a;
+  background:#eef2f7;
+  font-size:10px;
+}
+
+/* 技术谱系 */
+.tech-map{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+  margin-top:13px;
+}
+.phase{
+  position:relative;
+  overflow:hidden;
+  min-height:126px;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#fafcff;
+}
+.phase::after{
+  content:"";
+  position:absolute;
+  right:-30px;bottom:-30px;
+  width:90px;height:90px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--phase) 9%,transparent);
+}
+.phase b{display:block;color:var(--phase);font-size:14px}
+.phase small{display:block;margin:4px 0 9px;color:var(--muted)}
+.phase ul{margin:0;padding-left:17px;color:#445169;font-size:11px;line-height:1.65}
+
+/* 详情 */
+.detail-panel{
+  position:relative;
+  min-height:720px;
+  overflow:hidden;
+}
+.detail-banner{
+  --accent:var(--blue);
+  position:relative;
+  padding:23px 23px 54px;
+  color:#fff;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,#102d67),var(--accent));
+}
+.detail-banner::after{
+  content:"";
+  position:absolute;
+  left:-8%;
+  right:-8%;
+  bottom:-34px;
+  height:70px;
+  border-radius:50%;
+  background:#fff;
+}
+.detail-kicker{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+  color:rgba(255,255,255,.76);
+}
+.detail-banner h2{
+  margin:13px 0 4px;
+  font-size:27px;
+  line-height:1.26;
+}
+.detail-banner .year-large{
+  font-size:44px;
+  font-weight:900;
+  opacity:.18;
+  position:absolute;
+  right:22px;
+  bottom:26px;
+}
+.detail-content{
+  position:relative;
+  z-index:2;
+  padding:10px 22px 24px;
+}
+.summary{
+  margin:0 0 15px;
+  color:#445169;
+  line-height:1.8;
+}
+.info-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.info-card{
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fbfcff;
+}
+.info-card strong{
+  display:block;
+  margin-bottom:5px;
+  color:#23304b;
+  font-size:12px;
+}
+.info-card span{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55;
+}
+.detail-block{
+  margin-top:14px;
+  padding:15px;
+  border-radius:15px;
+  background:#f5f8fd;
+}
+.detail-block h4{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin:0 0 8px;
+  font-size:14px;
+}
+.detail-block p,.detail-block li{
+  color:#56637a;
+  font-size:12px;
+  line-height:1.72;
+}
+.detail-block ul{margin:0;padding-left:18px}
+.teaching-question{
+  border-left:4px solid var(--orange);
+  background:#fff8ef;
+}
+.source-note{border-left:4px solid var(--green);background:#f0fbf7}
+.nav-pair{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:14px;
+}
+
+/* 下部互动 */
+.lower-grid{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:18px;
+  margin-top:18px;
+}
+.activity-panel,.insight-panel{padding:21px}
+.activity-tabs{display:flex;gap:8px;margin-bottom:15px}
+.activity-tab{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:8px 12px;
+  color:var(--muted);
+  background:#fff;
+  font-weight:700;
+  font-size:13px;
+}
+.activity-tab.active{color:#fff;border-color:var(--blue);background:var(--blue)}
+.activity-view{display:none}
+.activity-view.active{display:block}
+.quiz-card{
+  padding:17px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#fbfcff;
+}
+.quiz-meta{
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:12px;
+}
+.quiz-card h3{font-size:18px;line-height:1.55}
+.options{display:grid;gap:9px}
+.option{
+  width:100%;
+  padding:11px 13px;
+  text-align:left;
+  color:#3b4760;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+}
+.option:hover{border-color:#9db5f4;background:#f5f8ff}
+.option.correct{color:#117553;border-color:#62c5a0;background:#ebfaf4}
+.option.wrong{color:#b3293d;border-color:#ef9eaa;background:#fff0f2}
+.feedback{
+  min-height:48px;
+  margin-top:12px;
+  padding:10px 12px;
+  color:var(--muted);
+  border-radius:12px;
+  background:#eef3fa;
+  font-size:12px;
+  line-height:1.55;
+}
+.challenge-box{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:14px;
+  align-items:center;
+  padding:18px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#edf3ff,#edfafa);
+}
+.challenge-year{
+  color:var(--blue);
+  font-size:36px;
+  font-weight:900;
+}
+.challenge-result{min-height:42px;margin-top:12px;color:var(--muted);font-size:13px;line-height:1.6}
+.rank-list{display:grid;gap:9px}
+.rank-item{
+  display:grid;
+  grid-template-columns:86px 1fr 42px;
+  align-items:center;
+  gap:9px;
+  color:#4d5970;
+  font-size:12px;
+}
+.rank-bar{height:9px;overflow:hidden;border-radius:999px;background:#e8edf5}
+.rank-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.big-idea{
+  margin-top:15px;
+  padding:18px;
+  color:#fff;
+  border-radius:18px;
+  background:linear-gradient(135deg,#172a54,#313d70);
+}
+.big-idea strong{display:block;font-size:17px}
+.big-idea p{margin:8px 0 0;color:rgba(255,255,255,.78);font-size:12px;line-height:1.75}
+
+/* 模态框 */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(11,20,37,.62);
+  backdrop-filter:blur(6px);
+}
+.modal.open{display:flex}
+.modal-card{
+  width:min(850px,96vw);
+  max-height:88vh;
+  overflow:auto;
+  padding:24px;
+  border-radius:22px;
+  background:#fff;
+  box-shadow:0 30px 90px rgba(0,0,0,.3);
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  align-items:center;
+  margin-bottom:18px;
+}
+.modal-head h2{margin:0}
+.close-btn{
+  width:38px;height:38px;border:0;border-radius:50%;
+  background:#eef2f7;font-size:20px;
+}
+.ref-list{display:grid;gap:10px}
+.ref{
+  padding:13px 15px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#fbfcff;
+}
+.ref b{display:block;margin-bottom:4px}
+.ref span{color:var(--muted);font-size:12px;line-height:1.6}
+.teacher-tools{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.teacher-card{
+  padding:15px;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.teacher-card h3{margin:0 0 7px;font-size:15px}
+.teacher-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+
+/* 演示模式 */
+body.presentation .app{max-width:none;padding:0}
+body.presentation .hero{border-radius:0}
+body.presentation .control-panel{top:0;border-radius:0;margin:0}
+body.presentation .lower-grid{display:none}
+body.presentation .workspace{grid-template-columns:1.55fr .75fr;margin:14px}
+body.presentation .timeline-card{width:205px}
+
+/* 页脚 */
+.footer{
+  padding:20px 5px 8px;
+  text-align:center;
+  color:#7a8598;
+  font-size:12px;
+}
+
+/* 动画 */
+.pulse{animation:pulse 1.25s ease}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(31,94,255,.4)}
+  100%{box-shadow:0 0 0 22px rgba(31,94,255,0)}
+}
+@media (max-width:1050px){
+  .workspace,.lower-grid{grid-template-columns:1fr}
+  .detail-panel{min-height:auto}
+  .tech-map{grid-template-columns:repeat(2,1fr)}
+  .hero-top{flex-direction:column}
+  .hero-actions{justify-content:flex-start}
+}
+@media (max-width:700px){
+  .app{padding:10px}
+  .hero{padding:23px 20px}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .control-panel{position:static}
+  .tech-map,.teacher-tools{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:1fr}
+  .searchbox{min-width:100%}
+}
+@media print{
+  body{background:#fff}
+  .control-panel,.hero-actions,.lower-grid,.footer{display:none!important}
+  .app{max-width:none;padding:0}
+  .hero,.panel{box-shadow:none}
+  .workspace{display:block}
+  .detail-panel{margin-top:15px}
+  .timeline-scroll{overflow:visible}
+  .timeline{transform:scale(.72);transform-origin:left top}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">◈ 《3D打印技术的基础与应用》· 课堂互动工具</div>
+        <h1>3D打印技术发展历史时间轴</h1>
+        <p>
+          从光固化快速成型到金属增材制造、医疗应用、体积打印与AI闭环控制。
+          通过“时间—工艺—材料—应用—标准”五条线索，理解3D打印如何从原型工具演变为先进制造平台。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-light" id="playBtn">▶ 自动讲解</button>
+        <button class="btn btn-glass" id="presentationBtn">▣ 演示模式</button>
+        <button class="btn btn-glass" id="teacherBtn">教师使用指南</button>
+        <button class="btn btn-glass" id="sourceBtn">资料依据</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong id="visibleCount">14</strong><span>关键历史节点</span></div>
+      <div class="stat"><strong>5</strong><span>技术演进阶段</span></div>
+      <div class="stat"><strong>7</strong><span>标准工艺类别</span></div>
+      <div class="stat"><strong>1983—2026</strong><span>课程观察区间</span></div>
+    </div>
+  </header>
+
+  <nav class="control-panel">
+    <div class="filters" id="filters">
+      <button class="tech-tab active" data-filter="all">全部</button>
+      <button class="tech-tab" data-filter="photopolymer">光聚合</button>
+      <button class="tech-tab" data-filter="powder">粉末床</button>
+      <button class="tech-tab" data-filter="extrusion">材料挤出</button>
+      <button class="tech-tab" data-filter="medical">医疗/生物</button>
+      <button class="tech-tab" data-filter="standard">标准化</button>
+      <button class="tech-tab" data-filter="digital">数字化/AI</button>
+    </div>
+    <div class="controls-right">
+      <div class="searchbox"><span>⌕</span><input id="searchInput" placeholder="搜索年份、技术或人物…" /></div>
+      <div class="progress-wrap">
+        <span id="progressText">当前节点 1 / 14</span>
+        <div class="progress"><span id="progressBar"></span></div>
+      </div>
+      <button class="btn btn-ghost btn-small" id="resetBtn">重置</button>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <section class="panel timeline-panel">
+      <div class="section-heading">
+        <div>
+          <h2>技术演进主时间轴</h2>
+          <p>点击节点查看机理、代表人物、材料体系、产业意义与课堂问题。</p>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#1f5eff"></i>工艺发明</span>
+          <span><i class="dot" style="background:#7654d7"></i>开放与普及</span>
+          <span><i class="dot" style="background:#1f9d70"></i>标准与监管</span>
+          <span><i class="dot" style="background:#f28b30"></i>前沿突破</span>
+        </div>
+      </div>
+
+      <div class="timeline-scroll" id="timelineScroll">
+        <div class="timeline" id="timeline"></div>
+      </div>
+
+      <div class="section-heading" style="margin-top:3px">
+        <div>
+          <h2 style="font-size:18px">五阶段理解框架</h2>
+          <p>避免把历史理解为孤立年份，应关注制造目标的连续变化。</p>
+        </div>
+      </div>
+      <div class="tech-map">
+        <div class="phase" style="--phase:#60708d">
+          <b>Ⅰ 概念奠基</b><small>1980s</small>
+          <ul><li>数字模型直接成形</li><li>逐层制造原理建立</li><li>核心专利与首台设备</li></ul>
+        </div>
+        <div class="phase" style="--phase:#1f5eff">
+          <b>Ⅱ 工艺分化</b><small>1986—1990s</small>
+          <ul><li>光、粉末、挤出路线形成</li><li>材料适配成为关键</li><li>快速原型走向功能件</li></ul>
+        </div>
+        <div class="phase" style="--phase:#7654d7">
+          <b>Ⅲ 开放普及</b><small>2000s</small>
+          <ul><li>开源桌面设备兴起</li><li>教育和创客场景扩展</li><li>成本与使用门槛下降</li></ul>
+        </div>
+        <div class="phase" style="--phase:#1f9d70">
+          <b>Ⅳ 工业化</b><small>2010s</small>
+          <ul><li>标准体系逐步建立</li><li>航空医疗终端件应用</li><li>质量认证成为核心</li></ul>
+        </div>
+        <div class="phase" style="--phase:#f28b30">
+          <b>Ⅴ 智能制造</b><small>2020s+</small>
+          <ul><li>原位监测与闭环调控</li><li>AI工艺参数优化</li><li>体积打印突破逐层限制</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel detail-panel" id="detailPanel">
+      <div class="detail-banner" id="detailBanner">
+        <div class="detail-kicker"><span id="detailStage">概念奠基阶段</span><span id="detailType">工艺发明</span></div>
+        <h2 id="detailTitle">第一件SLA打印件诞生</h2>
+        <span class="year-large" id="detailYearLarge">1983</span>
+      </div>
+      <div class="detail-content">
+        <p class="summary" id="detailSummary"></p>
+        <div class="info-grid">
+          <div class="info-card"><strong>核心原理</strong><span id="detailPrinciple"></span></div>
+          <div class="info-card"><strong>关键人物 / 机构</strong><span id="detailPeople"></span></div>
+          <div class="info-card"><strong>代表材料</strong><span id="detailMaterial"></span></div>
+          <div class="info-card"><strong>产业意义</strong><span id="detailImpact"></span></div>
+        </div>
+        <div class="detail-block">
+          <h4>▦ 专业知识点</h4>
+          <ul id="detailPoints"></ul>
+        </div>
+        <div class="detail-block teaching-question">
+          <h4>❓ 课堂追问</h4>
+          <p id="detailQuestion"></p>
+        </div>
+        <div class="detail-block source-note">
+          <h4>✓ 史实说明</h4>
+          <p id="detailSource"></p>
+        </div>
+        <div class="nav-pair">
+          <button class="btn btn-ghost" id="prevBtn">← 上一节点</button>
+          <button class="btn btn-primary" id="nextBtn">下一节点 →</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="lower-grid">
+    <div class="panel activity-panel">
+      <div class="section-heading">
+        <div><h2>课堂即时互动</h2><p>可用于导入、随堂检测或章节总结。</p></div>
+        <div id="scoreLabel" style="font-weight:900;color:#1f5eff">得分：0</div>
+      </div>
+      <div class="activity-tabs">
+        <button class="activity-tab active" data-view="quiz">知识快测</button>
+        <button class="activity-tab" data-view="challenge">年份挑战</button>
+      </div>
+
+      <div class="activity-view active" id="quizView">
+        <div class="quiz-card">
+          <div class="quiz-meta"><span id="quizIndex">第 1 / 6 题</span><span>单选题</span></div>
+          <h3 id="quizQuestion"></h3>
+          <div class="options" id="quizOptions"></div>
+          <div class="feedback" id="quizFeedback">请选择一个答案。</div>
+          <button class="btn btn-primary btn-small" id="nextQuizBtn" style="margin-top:12px">下一题</button>
+        </div>
+      </div>
+
+      <div class="activity-view" id="challengeView">
+        <div class="challenge-box">
+          <div>
+            <div style="color:#66738b;font-size:12px">这项技术发生在哪一年？</div>
+            <h3 id="challengeTitle" style="margin:7px 0 0"></h3>
+          </div>
+          <div class="challenge-year" id="challengeReveal">????</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px" id="yearChoices"></div>
+        <div class="challenge-result" id="challengeResult">选择一个年份，系统将给出解释。</div>
+        <button class="btn btn-ghost btn-small" id="newChallengeBtn">换一题</button>
+      </div>
+    </div>
+
+    <div class="panel insight-panel">
+      <div class="section-heading">
+        <div><h2>课程核心洞察</h2><p>用“驱动力”理解技术史，而不是只背年份。</p></div>
+      </div>
+      <div class="rank-list">
+        <div class="rank-item"><span>复杂结构</span><div class="rank-bar"><i style="width:96%"></i></div><b>96</b></div>
+        <div class="rank-item"><span>个性化制造</span><div class="rank-bar"><i style="width:91%"></i></div><b>91</b></div>
+        <div class="rank-item"><span>材料扩展</span><div class="rank-bar"><i style="width:87%"></i></div><b>87</b></div>
+        <div class="rank-item"><span>质量一致性</span><div class="rank-bar"><i style="width:76%"></i></div><b>76</b></div>
+        <div class="rank-item"><span>制造效率</span><div class="rank-bar"><i style="width:71%"></i></div><b>71</b></div>
+      </div>
+      <div class="big-idea">
+        <strong>一条主线：从“能打印”到“可信赖地制造”</strong>
+        <p>
+          早期竞争聚焦成形原理；工业化阶段转向材料性能、缺陷控制与标准认证；
+          当前前沿则聚焦数字孪生、AI闭环控制、体积制造和多材料协同。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">纯 HTML + CSS + 原生 JavaScript · 无框架、无后端、无需联网即可运行</div>
+</div>
+
+<!-- 资料模态框 -->
+<div class="modal" id="sourceModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>资料依据与专业说明</h2><button class="close-btn" data-close="sourceModal">×</button></div>
+    <p style="color:#657187;line-height:1.7">
+      本工具将“专利申请、工艺发明、标准发布、应用扩展和研究突破”区分开来。
+      某些技术可能存在“首次概念、首次实验、专利申请、专利授权、商业化”多个年份，课堂讲授时应说明口径。
+    </p>
+    <div class="ref-list">
+      <div class="ref"><b>3D Systems：SLA 与 Chuck Hull 历史资料</b><span>用于核对1983年首件打印、1984年专利申请及SLA商业化背景。</span></div>
+      <div class="ref"><b>美国得克萨斯大学奥斯汀分校：SLS 历史资料</b><span>用于核对Carl Deckard、Joseph Beaman及1980年代SLS发展。</span></div>
+      <div class="ref"><b>Stratasys：FDM 历史资料</b><span>用于核对Scott Crump与1989年FDM专利节点。</span></div>
+      <div class="ref"><b>RepRap Project</b><span>用于核对2005年前后开源、自复制低成本3D打印机运动。</span></div>
+      <div class="ref"><b>ASTM Committee F42 / ISO/ASTM 52900</b><span>用于核对2009年标准委员会成立及增材制造术语体系。</span></div>
+      <div class="ref"><b>美国FDA增材制造医疗器械资料</b><span>用于说明医疗器械的典型应用与监管关注点。</span></div>
+      <div class="ref"><b>Science 2019：Computed Axial Lithography</b><span>用于核对体积增材制造由层层成形转向体积曝光的研究突破。</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 教师指南 -->
+<div class="modal" id="teacherModal">
+  <div class="modal-card">
+    <div class="modal-head"><h2>教师使用指南</h2><button class="close-btn" data-close="teacherModal">×</button></div>
+    <div class="teacher-tools">
+      <div class="teacher-card"><h3>5分钟课程导入</h3><p>自动播放时间轴，要求学生观察：技术演进中“能成形、能使用、能认证、能智能控制”四个目标何时出现。</p></div>
+      <div class="teacher-card"><h3>10分钟技术分类</h3><p>分别筛选光聚合、粉末床和材料挤出，让学生比较能量源、原料形态、支撑方式和典型缺陷。</p></div>
+      <div class="teacher-card"><h3>课堂讨论</h3><p>用每个节点的“课堂追问”开展同伴讨论，建议每题留出60—90秒，再由教师总结。</p></div>
+      <div class="teacher-card"><h3>随堂检测</h3><p>完成6道知识快测与年份挑战。刷新网页后成绩清零，不进行任何数据存储。</p></div>
+      <div class="teacher-card"><h3>演示模式</h3><p>点击“演示模式”放大主要内容并隐藏课后活动，适合投影仪或智慧教室大屏。</p></div>
+      <div class="teacher-card"><h3>内容自定义</h3><p>在代码的 milestones 和 quizzes 数组中直接修改文字，即可增加本校案例、国内企业或课程重点。</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const colors = {
+  invention:"#1f5eff",
+  open:"#7654d7",
+  standard:"#1f9d70",
+  frontier:"#f28b30",
+  application:"#00a9c7"
+};
+
+const milestones = [
+{
+ year:"1983", stage:"概念奠基", type:"工艺发明", kind:"invention",
+ categories:["photopolymer","digital"],
+ title:"首件SLA三维打印件",
+ brief:"Chuck Hull 使用立体光刻方法制造首件三维打印样件。",
+ summary:"立体光刻把计算机三维模型切分为二维截面，再利用紫外光选择性固化光敏树脂。它确立了数字模型—切片—逐层成形的基本范式。",
+ principle:"紫外光引发光敏树脂局部聚合固化，平台沿Z轴移动并逐层叠加。",
+ people:"Chuck Hull；后创立3D Systems",
+ material:"丙烯酸酯或环氧体系光敏树脂",
+ impact:"证明复杂三维几何可由数字数据直接转化为实体。",
+ points:["SLA属于槽式光聚合（Vat Photopolymerization）。","成形精度高，但树脂力学性能、后固化和老化问题需要关注。","“第一件打印件”和“专利申请/授权”是不同历史节点。"],
+ question:"为什么光固化技术适合成为早期3D打印的突破口，而不是金属材料？",
+ source:"3D Systems资料记载Chuck Hull于1983年3月制造首件3D打印件；1984年提交SLA相关专利。"
+},
+{
+ year:"1984", stage:"概念奠基", type:"专利节点", kind:"invention",
+ categories:["photopolymer","digital"],
+ title:"SLA专利申请推动产业起点",
+ brief:"SLA从实验概念走向可保护、可工程化的技术体系。",
+ summary:"专利申请使光固化成形系统中的扫描、液面控制、平台运动和数据处理形成系统化技术方案，为后续设备商业化奠定基础。",
+ principle:"将CAD切片数据、光束扫描、树脂固化和升降平台集成为自动制造系统。",
+ people:"Chuck Hull；3D Systems",
+ material:"液态光敏树脂",
+ impact:"形成早期增材制造产业的知识产权和商业化基础。",
+ points:["专利制度促进资本和设备工程化投入。","早期称谓多为stereolithography、rapid prototyping，而非今天统一的additive manufacturing。","商业设备不仅需要成形原理，还需要光学、控制、材料和软件协同。"],
+ question:"一项实验室成形方法，要变成可销售设备，还需要解决哪些工程问题？",
+ source:"3D Systems历史资料将1984年列为Chuck Hull提交SLA专利的重要节点。"
+},
+{
+ year:"1986", stage:"工艺分化", type:"工艺发明", kind:"invention",
+ categories:["powder"],
+ title:"选择性激光烧结（SLS）",
+ brief:"粉末床与激光扫描结合，开辟无需传统支撑的粉末成形路线。",
+ summary:"SLS通过激光选择性加热粉末层，使目标区域颗粒熔融或烧结结合；未成形粉末可对零件提供自然支撑。",
+ principle:"铺粉—激光扫描—颗粒结合—平台下降—重复铺粉。",
+ people:"Carl Deckard、Joseph Beaman；UT Austin",
+ material:"聚合物粉末，后扩展至金属、陶瓷等体系",
+ impact:"建立粉末床增材制造的基础思路，适合复杂内部结构。",
+ points:["现代标准术语通常将聚合物SLS归入PBF/LB-P。","粉末流动性、吸光性、粒径分布和热历史决定成形稳定性。","粉末床可提供支撑，但仍需考虑热翘曲和粉末清理。"],
+ question:"为什么SLS打印复杂悬垂结构时通常不需要独立支撑，而金属SLM仍常需要支撑？",
+ source:"得克萨斯大学奥斯汀分校资料将SLS的发明追溯到1986年前后Deckard与Beaman团队。"
+},
+{
+ year:"1989", stage:"工艺分化", type:"工艺发明", kind:"invention",
+ categories:["extrusion"],
+ title:"熔融沉积成形（FDM）专利",
+ brief:"热塑性丝材经喷头熔融挤出，成为最普及的3D打印路线之一。",
+ summary:"FDM将连续热塑性丝材送入加热喷头，按规划路径挤出并逐道、逐层堆积。其设备结构相对简单，推动3D打印进入教育、设计和桌面制造。",
+ principle:"送丝—加热熔融—喷嘴挤出—路径沉积—层间熔合。",
+ people:"Scott Crump；Stratasys",
+ material:"ABS、PLA、PA、PEEK及复合丝材",
+ impact:"降低设备复杂度，形成工业FDM与桌面FFF的广泛生态。",
+ points:["FDM是Stratasys相关商标术语，开源领域常称FFF。","层间结合受温度、冷却速率、材料流变和表面扩散控制。","各向异性和孔隙是材料挤出件的重要性能问题。"],
+ question:"为什么同一种PLA材料，沿打印层方向和垂直打印层方向的强度可能明显不同？",
+ source:"Stratasys资料指出Scott Crump发明FDM，并于1989年获得相关专利节点。"
+},
+{
+ year:"1990s", stage:"工艺分化", type:"应用扩展", kind:"application",
+ categories:["powder","photopolymer","digital"],
+ title:"快速原型制造进入工程设计",
+ brief:"3D打印首先在产品设计验证、外形评估和快速迭代中形成价值。",
+ summary:"早期设备成本高、材料性能有限，因此主要用于替代手工模型和部分模具开发，而不是直接大批量制造终端零件。",
+ principle:"缩短CAD设计与实体样件之间的反馈闭环。",
+ people:"汽车、航空、消费品企业与服务中心",
+ material:"光敏树脂、尼龙、蜡模和工程塑料",
+ impact:"将产品开发周期从数周压缩到数天甚至数小时。",
+ points:["“快速原型”强调开发速度，不等同于最终制造。","价值来源是减少模具和工装依赖。","这一阶段奠定数字化产品开发流程。"],
+ question:"为什么早期3D打印商业价值首先出现在原型，而不是大批量生产？",
+ source:"该节点为产业阶段概括，强调1990年代快速原型制造的主导应用模式。"
+},
+{
+ year:"2005", stage:"开放普及", type:"开放生态", kind:"open",
+ categories:["extrusion","digital"],
+ title:"RepRap开源项目兴起",
+ brief:"开源、自复制和低成本理念推动桌面3D打印生态扩张。",
+ summary:"RepRap希望开发能够制造自身部分零件的低成本开放式机器。开放硬件、软件和社区协作显著降低了设备开发与使用门槛。",
+ principle:"开放设计文件、模块化机械结构与熔融丝材挤出。",
+ people:"Adrian Bowyer；RepRap社区",
+ material:"PLA、ABS等热塑性丝材",
+ impact:"推动创客运动、教育应用和桌面打印机普及。",
+ points:["开源不是单一设备，而是一种知识扩散机制。","大量桌面设备采用FFF路线，供应链与软件生态快速成熟。","低成本普及也带来精度、安全和质量一致性问题。"],
+ question:"开源为何能显著加速一种制造设备的扩散？它会带来哪些质量风险？",
+ source:"RepRap资料显示项目在2005年前后广泛进入公众视野，并推动低成本开源3D打印革命。"
+},
+{
+ year:"2009", stage:"工业化", type:"标准化", kind:"standard",
+ categories:["standard"],
+ title:"ASTM F42标准委员会成立",
+ brief:"增材制造从“设备可用”走向术语、测试和质量体系建设。",
+ summary:"工业应用要求不同企业、实验室和监管机构使用统一语言，并对原料、工艺、测试、设计和质量保证建立可比较的规则。",
+ principle:"通过共识标准统一术语、试验方法、设计规范和质量要求。",
+ people:"ASTM International；产业与学术界专家",
+ material:"覆盖聚合物、金属、陶瓷及多类工艺",
+ impact:"为跨机构协作、认证和规模化应用提供基础。",
+ points:["标准化不是限制创新，而是降低产业协作成本。","工业终端件需要可追溯的原料、设备、参数和检测链。","同一“3D打印”名称下，不同工艺的缺陷机制和评价方法不同。"],
+ question:"没有统一标准时，为什么不同实验室得到的“强度数据”可能无法直接比较？",
+ source:"ASTM官方资料显示F42增材制造技术委员会于2009年成立。"
+},
+{
+ year:"2010s", stage:"工业化", type:"产业应用", kind:"application",
+ categories:["powder","medical"],
+ title:"金属增材制造进入高价值终端件",
+ brief:"激光/电子束粉末床熔融在航空、医疗和高性能装备中快速发展。",
+ summary:"金属增材制造不再只用于展示模型，而是用于轻量化构件、复杂流道、个性化植入体和小批量高价值零件。",
+ principle:"高能束局部熔化金属粉末，经历快速凝固和多次热循环。",
+ people:"航空航天、医疗器械、能源装备企业",
+ material:"Ti合金、Ni基高温合金、Al合金、不锈钢",
+ impact:"推动拓扑优化、零件集成和复杂内流道设计。",
+ points:["打印过程涉及熔池动力学、蒸发、飞溅和残余应力。","打印态组织常呈细小胞状/柱状特征，需要热处理调控。","金属增材制造的核心瓶颈是缺陷、重复性和成本。"],
+ question:"金属3D打印为什么能够制造复杂结构，却仍不能简单替代铸造和锻造？",
+ source:"该节点为2010年代产业趋势概括，重点是从原型向高价值终端件转变。"
+},
+{
+ year:"2015", stage:"工业化", type:"术语体系", kind:"standard",
+ categories:["standard"],
+ title:"ISO/ASTM 52900统一基础术语",
+ brief:"“增材制造”及七类工艺逐步形成国际通用分类框架。",
+ summary:"统一术语有助于区分槽式光聚合、材料挤出、粉末床熔融、定向能量沉积、粘结剂喷射、材料喷射和薄材叠层等技术。",
+ principle:"按材料沉积/结合方式和能量作用机制进行工艺分类。",
+ people:"ISO/TC 261与ASTM F42",
+ material:"覆盖各类增材制造材料",
+ impact:"改善教学、科研、标准、采购和认证中的语言一致性。",
+ points:["“3D打印”是大众化用语，“增材制造”更适合专业工程语境。","技术分类应基于工艺机制，而不是品牌名称。","标准会持续修订，教学内容应区分版本。"],
+ question:"为什么专业课程中不能只用SLA、FDM、SLM等商业或习惯缩写进行分类？",
+ source:"ISO/ASTM 52900建立增材制造基础原理与术语框架，2021版进一步更新。"
+},
+{
+ year:"2017", stage:"工业化", type:"监管成熟", kind:"standard",
+ categories:["medical","standard"],
+ title:"医疗器械增材制造监管指导",
+ brief:"医疗打印从“能做出来”进入设计控制、验证和风险管理阶段。",
+ summary:"个性化植入体、手术导板和牙科修复等产品必须同时满足几何准确性、材料安全、清洁灭菌、机械性能和过程可验证性。",
+ principle:"建立从数字模型、设备参数到后处理和检测的全流程质量控制。",
+ people:"FDA及医疗器械产业",
+ material:"钛合金、高分子、生物陶瓷等",
+ impact:"推动3D打印医疗器械合规化和临床转化。",
+ points:["个性化不等于可以忽略批次一致性。","数字文件、图像分割和模型转换也是质量链的一部分。","后处理、清粉和灭菌可能改变最终性能。"],
+ question:"患者定制产品每件都不同，监管机构如何评价其一致性与安全性？",
+ source:"FDA于2017年发布增材制造医疗器械技术考虑指南，并持续开展相关监管研究。"
+},
+{
+ year:"2019", stage:"智能制造", type:"前沿突破", kind:"frontier",
+ categories:["photopolymer","digital"],
+ title:"计算轴向光刻（CAL）体积打印",
+ brief:"通过多角度光投影在树脂体积内形成三维剂量分布，突破逐层成形思路。",
+ summary:"CAL借鉴断层成像的逆过程，从多个角度投射计算图案；当局部累积光剂量超过聚合阈值时，目标三维结构在树脂体积中形成。",
+ principle:"旋转树脂体积 + 多角度光场投影 + 三维剂量阈值聚合。",
+ people:"UC Berkeley与Lawrence Livermore等团队",
+ material:"光敏树脂及后续复合体系",
+ impact:"提高制造速度、减少层纹，并拓展无支撑体积成形。",
+ points:["体积打印不是逐层堆积，而是三维空间剂量重建。","核心难点包括散射、吸收、阈值控制和投影优化。","该方法尤其适合展示“CT重建的逆过程”。"],
+ question:"为什么CAL可以被理解为CT成像的‘逆过程’？",
+ source:"2019年Science论文报道computed axial lithography，可在光敏材料体积中合成任意几何结构。"
+},
+{
+ year:"2020", stage:"智能制造", type:"应急制造", kind:"application",
+ categories:["medical","digital"],
+ title:"分布式制造应对应急供应",
+ brief:"疫情期间，3D打印用于面屏、适配件、模型和部分医疗相关物资快速补充。",
+ summary:"数字文件可跨地域传输，本地设备可快速转产，使增材制造成为供应链紧张时期的补充手段，但也暴露出验证、材料适用性和监管边界问题。",
+ principle:"数字文件分发 + 本地柔性生产 + 快速设计迭代。",
+ people:"医院、高校、企业、创客组织与监管机构",
+ material:"热塑性聚合物、光敏树脂等",
+ impact:"展示分布式制造韧性，也强调质量审核的重要性。",
+ points:["应急生产不能等同于常规医疗器械量产。","开源文件仍需验证尺寸、材料和使用场景。","增材制造优势在快速切换，而非所有产品的单位成本。"],
+ question:"应急情况下，如何平衡‘快速供应’与‘安全验证’？",
+ source:"FDA后续报告总结了2020年增材制造支援公共卫生应急的成效与挑战。"
+},
+{
+ year:"2021", stage:"智能制造", type:"标准更新", kind:"standard",
+ categories:["standard"],
+ title:"ISO/ASTM 52900:2021更新",
+ brief:"增材制造基础概念和术语继续迭代，反映技术快速发展。",
+ summary:"标准更新说明增材制造仍处于活跃演化期。新工艺、新材料和产业应用不断出现，需要持续修订专业术语与边界。",
+ principle:"通过国际协同维护统一、可扩展的术语体系。",
+ people:"ISO/TC 261、ASTM F42",
+ material:"全材料体系",
+ impact:"为全球产业链、人才培养和法规衔接提供共同语言。",
+ points:["标准版本号和发布时间应在论文中准确引用。","技术名词更新可能改变工艺归类。","教学时可引导学生查阅最新标准，而非只依赖教材。"],
+ question:"教材中的工艺分类若与最新版标准不同，教师应该怎样处理？",
+ source:"ISO/ASTM 52900:2021为当前重要的增材制造基础原理与词汇标准版本。"
+},
+{
+ year:"2024+", stage:"智能制造", type:"智能前沿", kind:"frontier",
+ categories:["digital","powder","photopolymer","extrusion"],
+ title:"AI闭环控制与自主增材制造",
+ brief:"机器视觉、声学、热成像和机器学习开始联动参数调节与缺陷预测。",
+ summary:"增材制造正在从预设参数执行，走向感知—预测—决策—控制闭环。AI可辅助工艺窗口优化、原位缺陷识别、结构设计和材料配方筛选。",
+ principle:"多模态传感器采集 → 特征提取 → 状态预测 → 参数反馈调节。",
+ people:"高校、设备企业、软件公司与工业用户",
+ material:"覆盖金属、高分子、陶瓷和复合材料",
+ impact:"目标是提高首件成功率、质量一致性与设备自主性。",
+ points:["AI模型必须与物理机制和过程数据结合。","训练数据跨设备迁移是重要难题。","闭环控制要求预测速度快于缺陷演化速度。"],
+ question:"AI发现熔池异常后，应该调节激光功率、扫描速度还是送粉量？依据是什么？",
+ source:"该节点为当前研究趋势概括，不代表单一技术在某一年完成成熟商业化。"
+}
+];
+
+const quizzes = [
+ {q:"哪项技术最早确立了“液态光敏树脂逐层固化”的典型路线？", options:["SLA","SLS","FDM","DED"], a:0, explain:"SLA利用紫外光选择性固化液态光敏树脂，属于槽式光聚合。"},
+ {q:"SLS打印复杂结构时，未烧结粉末的主要作用之一是什么？", options:["提高激光波长","提供自然支撑","降低数字模型精度","替代所有后处理"], a:1, explain:"未烧结粉末包围零件，可在成形过程中提供支撑，但打印后仍需清粉。"},
+ {q:"RepRap项目对行业最重要的影响是什么？", options:["发明金属激光熔化","推动低成本开源桌面打印生态","发布医疗监管指南","发明体积打印"], a:1, explain:"RepRap以开放硬件与自复制理念推动了低成本桌面FFF生态。"},
+ {q:"ASTM F42成立的核心意义是什么？", options:["发明新树脂","统一标准与测试语言","取代所有传统制造","将3D打印改名为机器人"], a:1, explain:"工业化需要统一术语、测试方法、设计与质量体系。"},
+ {q:"CAL体积打印与传统逐层打印最本质的区别是什么？", options:["只能打印金属","通过三维光剂量场形成结构","完全不需要数字模型","使用机械刀具切削"], a:1, explain:"CAL通过多角度投影在体积内形成目标剂量分布，突破逐层堆积范式。"},
+ {q:"AI闭环增材制造中的正确链路是？", options:["打印—忽略—结束","感知—预测—决策—控制","建模—切削—铸造—焊接","升温—关机—手工测量"], a:1, explain:"闭环控制依赖传感、状态预测、决策和实时参数反馈。"}
+];
+
+let currentIndex = 0;
+let activeFilter = "all";
+let autoplayTimer = null;
+let quizIndex = 0;
+let score = 0;
+let answered = false;
+let challengeIndex = 0;
+
+const timeline = document.getElementById("timeline");
+
+function renderTimeline(){
+  timeline.innerHTML = "";
+  milestones.forEach((m,i)=>{
+    const card = document.createElement("article");
+    card.className = "timeline-card";
+    card.tabIndex = 0;
+    card.dataset.index = i;
+    card.dataset.categories = m.categories.join(" ");
+    card.style.setProperty("--accent",colors[m.kind]);
+    card.innerHTML = `
+      <div class="card-year">${m.year}</div>
+      <div class="card-stage">${m.stage}</div>
+      <h3>${m.title}</h3>
+      <p>${m.brief}</p>
+      <div class="card-tags">${m.categories.slice(0,3).map(t=>`<span>${labelCategory(t)}</span>`).join("")}</div>
+    `;
+    card.addEventListener("click",()=>selectMilestone(i,true));
+    card.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();selectMilestone(i,true)}
+    });
+    timeline.appendChild(card);
+  });
+  applyFilters();
+}
+
+function labelCategory(c){
+  return ({
+    photopolymer:"光聚合",powder:"粉末床",extrusion:"材料挤出",
+    medical:"医疗/生物",standard:"标准化",digital:"数字化/AI"
+  })[c] || c;
+}
+
+function selectMilestone(i,scrollCard=false){
+  currentIndex = (i+milestones.length)%milestones.length;
+  const m = milestones[currentIndex];
+  document.querySelectorAll(".timeline-card").forEach(c=>c.classList.toggle("active",+c.dataset.index===currentIndex));
+  const banner = document.getElementById("detailBanner");
+  banner.style.setProperty("--accent",colors[m.kind]);
+  document.getElementById("detailStage").textContent=m.stage+"阶段";
+  document.getElementById("detailType").textContent=m.type;
+  document.getElementById("detailTitle").textContent=m.title;
+  document.getElementById("detailYearLarge").textContent=m.year;
+  document.getElementById("detailSummary").textContent=m.summary;
+  document.getElementById("detailPrinciple").textContent=m.principle;
+  document.getElementById("detailPeople").textContent=m.people;
+  document.getElementById("detailMaterial").textContent=m.material;
+  document.getElementById("detailImpact").textContent=m.impact;
+  document.getElementById("detailPoints").innerHTML=m.points.map(x=>`<li>${x}</li>`).join("");
+  document.getElementById("detailQuestion").textContent=m.question;
+  document.getElementById("detailSource").textContent=m.source;
+  document.getElementById("progressText").textContent=`当前节点 ${currentIndex+1} / ${milestones.length}`;
+  document.getElementById("progressBar").style.width=`${(currentIndex+1)/milestones.length*100}%`;
+  document.getElementById("detailPanel").classList.remove("pulse");
+  void document.getElementById("detailPanel").offsetWidth;
+  document.getElementById("detailPanel").classList.add("pulse");
+  if(scrollCard){
+    const card=document.querySelector(`.timeline-card[data-index="${currentIndex}"]`);
+    if(card&&!card.classList.contains("hidden")) card.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+  }
+}
+
+function applyFilters(){
+  const q=document.getElementById("searchInput").value.trim().toLowerCase();
+  let visible=0;
+  document.querySelectorAll(".timeline-card").forEach(card=>{
+    const m=milestones[+card.dataset.index];
+    const categoryOK=activeFilter==="all"||m.categories.includes(activeFilter);
+    const text=[m.year,m.title,m.brief,m.people,m.material,...m.points].join(" ").toLowerCase();
+    const searchOK=!q||text.includes(q);
+    const show=categoryOK&&searchOK;
+    card.classList.toggle("hidden",!show);
+    if(show) visible++;
+  });
+  document.getElementById("visibleCount").textContent=visible;
+}
+
+document.getElementById("filters").addEventListener("click",e=>{
+  const btn=e.target.closest(".tech-tab");
+  if(!btn)return;
+  document.querySelectorAll(".tech-tab").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  activeFilter=btn.dataset.filter;
+  applyFilters();
+});
+document.getElementById("searchInput").addEventListener("input",applyFilters);
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  activeFilter="all";
+  document.getElementById("searchInput").value="";
+  document.querySelectorAll(".tech-tab").forEach((x,i)=>x.classList.toggle("active",i===0));
+  applyFilters();
+  selectMilestone(0,true);
+});
+document.getElementById("prevBtn").addEventListener("click",()=>selectMilestone(currentIndex-1,true));
+document.getElementById("nextBtn").addEventListener("click",()=>selectMilestone(currentIndex+1,true));
+
+/* 自动播放 */
+document.getElementById("playBtn").addEventListener("click",()=>{
+  const btn=document.getElementById("playBtn");
+  if(autoplayTimer){
+    clearInterval(autoplayTimer);autoplayTimer=null;btn.textContent="▶ 自动讲解";
+  }else{
+    btn.textContent="Ⅱ 暂停讲解";
+    selectMilestone(currentIndex,true);
+    autoplayTimer=setInterval(()=>selectMilestone(currentIndex+1,true),5000);
+  }
+});
+
+/* 演示 */
+document.getElementById("presentationBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("presentation");
+  document.getElementById("presentationBtn").textContent=document.body.classList.contains("presentation")?"退出演示":"▣ 演示模式";
+});
+
+/* 模态框 */
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+document.getElementById("sourceBtn").onclick=()=>openModal("sourceModal");
+document.getElementById("teacherBtn").onclick=()=>openModal("teacherModal");
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.open").forEach(m=>closeModal(m.id))});
+
+/* 活动切换 */
+document.querySelectorAll(".activity-tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".activity-tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".activity-view").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.view+"View").classList.add("active");
+  });
+});
+
+/* 测验 */
+function renderQuiz(){
+  answered=false;
+  const q=quizzes[quizIndex];
+  document.getElementById("quizIndex").textContent=`第 ${quizIndex+1} / ${quizzes.length} 题`;
+  document.getElementById("quizQuestion").textContent=q.q;
+  document.getElementById("quizFeedback").textContent="请选择一个答案。";
+  document.getElementById("quizOptions").innerHTML=q.options.map((o,i)=>`<button class="option" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("");
+  document.querySelectorAll(".option").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
+}
+function answerQuiz(i){
+  if(answered)return;
+  answered=true;
+  const q=quizzes[quizIndex];
+  document.querySelectorAll(".option").forEach((b,j)=>{
+    if(j===q.a)b.classList.add("correct");
+    if(j===i&&i!==q.a)b.classList.add("wrong");
+  });
+  if(i===q.a){score+=10;document.getElementById("quizFeedback").textContent="回答正确。"+q.explain}
+  else document.getElementById("quizFeedback").textContent="回答错误。"+q.explain;
+  document.getElementById("scoreLabel").textContent=`得分：${score}`;
+}
+document.getElementById("nextQuizBtn").addEventListener("click",()=>{
+  quizIndex=(quizIndex+1)%quizzes.length;
+  renderQuiz();
+});
+
+/* 年份挑战 */
+function newChallenge(){
+  challengeIndex=Math.floor(Math.random()*milestones.length);
+  const m=milestones[challengeIndex];
+  document.getElementById("challengeTitle").textContent=m.title;
+  document.getElementById("challengeReveal").textContent="????";
+  document.getElementById("challengeResult").textContent="选择一个年份，系统将给出解释。";
+  const years=[m.year];
+  while(years.length<4){
+    const y=milestones[Math.floor(Math.random()*milestones.length)].year;
+    if(!years.includes(y))years.push(y);
+  }
+  years.sort(()=>Math.random()-.5);
+  document.getElementById("yearChoices").innerHTML=years.map(y=>`<button class="btn btn-ghost btn-small" data-y="${y}">${y}</button>`).join("");
+  document.querySelectorAll("#yearChoices button").forEach(b=>b.onclick=()=>answerChallenge(b.dataset.y));
+}
+function answerChallenge(y){
+  const m=milestones[challengeIndex];
+  document.getElementById("challengeReveal").textContent=m.year;
+  document.getElementById("challengeResult").textContent=(y===m.year?"回答正确。":"还差一点。")+" "+m.source;
+}
+document.getElementById("newChallengeBtn").onclick=newChallenge;
+
+/* 初始化 */
+renderTimeline();
+selectMilestone(0);
+renderQuiz();
+newChallenge();
+</script>
+</body>
+</html>
